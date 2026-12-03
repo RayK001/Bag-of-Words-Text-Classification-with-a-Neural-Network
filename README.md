@@ -66,3 +66,83 @@ Compute z2 by combining hidden activations a1 with weights W2 and bias b2, then 
 Compute d_loss as the derivative of MSE with respect to y_pred to measure how y_pred affects the error
 
 Use the chain rule and transposed matrices (.T) to send gradients backward so each weight gradient (d_W2, d_W1) matches its weight's shape.
+
+
+# PART 2
+
+# Big Picture
+Computers don't read raw tweets like "The actors were running and the performances were amazing!" directly—they work with numbers.
+
+The main task here is to turns messy text into clean word pieces, and then assigns each unique word piece an ID number
+
+# 2.1.1
+
+I made everything lowercase and removes punctuation/special symbols (like #, !, :, /, .) while keeping letters, digits, and spaces.
+
+Why is this important. its because prevents glue two words together when punctuation sits between them.
+
+For example
+
+Input: "Hello! 42h, #test"
+To
+replacement: "hello  42h   test" (here clean words and numbers preserved; no accidental word gluing).
+
+# 2.1.2
+
+Here i Chop a string into a Python list of individual tokens (words/numbers) using NLTK's wordpunct_tokenize
+
+Example
+
+Input: "curtain drops at the crown"
+
+Output: ["curtain", "drops", "at", "the", "crown"]
+
+# 2.1.3
+
+Here just Turn words into their dictionary base form (lemma) so "cats" and "cat"
+
+without forgeting the rule of the assignment. "Lemmatize each token as a noun (pos='n') first, and then as a verb (pos='v')"
+
+Example:
+
+"running" --> "running" --> "run"
+"performances" --> "performance" --> "performance"
+
+# 2.1.4
+
+The case here is that If a token is only digits (like "32" or "42"), replace it with "<NUM>". If it mixes digits and letters (like "42h"), leave it as "42h"
+
+WHY DO WE DO SO: 
+
+Specific numbers like "32" or "2019" rarely repeat often, whereas grouping standalone numbers into "<NUM>" gives the model a clean signal that a number appeared.
+
+Example 
+["32", "42h", "abc"] ---> ["<NUM>", "42h", "abc"]
+
+# 2.1.5
+
+This part Removes super common filler words in English (like "the", "is", "at", "a") that are already in stop_words
+
+Also without forgetting an important rule that. Keep "<NUM>"! Even if something else looks like a stopword, we specifically keep "<NUM>".
+
+Example
+
+["the", "actor", "be", "<NUM>", "good"] ---> ["actor", "<NUM>", "good"] 
+
+(assuming "the" and "be" are in stop_words)
+
+# 2.2 Build a token to index vocabulary &index to tokesn vocabulary
+
+build_vocab(corpus) Takes a list of tokenized documents ([["cat", "dog"], ["dog", "bird"]]) and gives each unique token one integer index (0, 1, 2, ...) in a dictionary token -> index.
+
+Why do we check to make sure if token not in vocab, this is to make sure each unique word gets only one ID number, even if it appears 50 times across tweets
+
+build_index2token(vocab) does: Flips the dictionary so the index is the key and the token is the value (index -> token), keeping the exact same numbers.
+
+Example:
+
+vocab = {"cat": 0, "dog": 1, "bird": 2}
+
+index2token = {0: "cat", 1: "dog", 2: "bird"}
+
+
